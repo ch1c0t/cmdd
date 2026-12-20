@@ -1,0 +1,9 @@
+---
+name: cmdd
+version: 0.0.0
+authors:
+- Anatoly Chernov <chertoly@gmail.com>
+targets:
+  cmdd:
+    main: src/bin/cmdd.cr
+crystal: ">= 1.20.3"
