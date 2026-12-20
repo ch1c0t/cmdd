@@ -1,8 +1,5 @@
-require "file_utils"
-require "process"
-require "pty"
-require "yaml"
-require "./cmdd/*"
+require "../cmdd"
+require "./cmdd/print_help"
 
 VERSION = "0.1.0"
 
@@ -42,4 +39,4 @@ if commands.any? { |command| command.strip.empty? }
   exit 1
 end
 
-exit Runner.new(commands).run!
+exit CMDD::Runner.new(commands).run!
