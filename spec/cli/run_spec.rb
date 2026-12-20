@@ -11,23 +11,25 @@ def run_directory_from(stdout)
   line.delete_prefix(prefix).strip
 end
 
+def command_fixture(name)
+  File.expand_path("../fixtures/commands/#{name}", __dir__)
+end
+
 describe 'cmdd command runner' do
   it 'runs a YAML sequence in order and saves both reports in its run directory' do
     Dir.mktmpdir('cmdd-e2e-') do |home|
-      input_path = File.join(home, 'commands.yml')
+      input_path = command_fixture('success.yml')
       events_path = File.join(home, 'events.txt')
-      escaped_events_path = Shellwords.escape(events_path)
-      commands = [
-        "printf 'first\\n' >> #{escaped_events_path}; printf 'FIRST_OUTPUT\\n'",
-        "printf 'second\\n' >> #{escaped_events_path}; printf 'SECOND_OUTPUT\\n'"
-      ]
-      File.write(input_path, YAML.dump(commands))
 
-      stdout, stderr, status = cli(input_path, home: home)
+      stdout, stderr, status = cli(
+        input_path,
+        home: home,
+        environment: {'CMDD_SPEC_FILE' => events_path}
+      )
 
       expect(status.exitstatus).to eq(0), stderr
       expect(File.read(events_path)).to eq("first\nsecond\n")
-      expect(stdout).to include('FIRST_OUTPUT', 'SECOND_OUTPUT')
+      expect(stdout).to include('first', 'second')
 
       output_root = File.join(home, '.local', 'state', 'cmdd', 'runs')
       run_dir = run_directory_from(stdout)
@@ -42,23 +44,23 @@ describe 'cmdd command runner' do
       expect(Dir.children(run_dir).sort).to eq(%w[results.yaml visual_stream.log])
 
       results = YAML.safe_load_file(yaml_path)
-      expect(results.map { |result| result.fetch('command') }).to eq(commands)
-      expect(results.map { |result| result.fetch('exit_code') }).to eq([0, 0])
-      expect(results.fetch(0).fetch('output')).to include('FIRST_OUTPUT')
-      expect(results.fetch(1).fetch('output')).to include('SECOND_OUTPUT')
+      expect(results.map { |result| result.fetch('command') }).to eq(YAML.safe_load_file(input_path))
+      expect(results.map { |result| result.fetch('exit_code') }).to eq([0, 0, 0, 0])
+      expect(results.fetch(2).fetch('output')).to include('first', 'second')
 
       log = File.read(log_path)
-      expect(log).to include('[Running PTY]', 'FIRST_OUTPUT', 'SECOND_OUTPUT')
+      expect(log).to include('[Running PTY]', 'first', 'second')
     end
   end
 
   it 'creates a distinct directory and prints its path for every run' do
     Dir.mktmpdir('cmdd-unique-runs-') do |home|
-      input_path = File.join(home, 'commands.yml')
-      File.write(input_path, YAML.dump(["printf 'RUN_OUTPUT\\n'"]))
+      input_path = command_fixture('success.yml')
+      events_path = File.join(home, 'events.txt')
+      environment = {'CMDD_SPEC_FILE' => events_path}
 
-      first_stdout, first_stderr, first_status = cli(input_path, home: home)
-      second_stdout, second_stderr, second_status = cli(input_path, home: home)
+      first_stdout, first_stderr, first_status = cli(input_path, home: home, environment: environment)
+      second_stdout, second_stderr, second_status = cli(input_path, home: home, environment: environment)
 
       expect(first_status.exitstatus).to eq(0), first_stderr
       expect(second_status.exitstatus).to eq(0), second_stderr
@@ -82,33 +84,41 @@ describe 'cmdd command runner' do
 
   it 'stops at the first failed command, saves its result and returns its status' do
     Dir.mktmpdir('cmdd-failure-') do |home|
-      input_path = File.join(home, 'commands.yml')
+      input_path = command_fixture('failure.yml')
       events_path = File.join(home, 'events.txt')
-      escaped_events_path = Shellwords.escape(events_path)
-      commands = [
-        "printf 'first\\n' >> #{escaped_events_path}; printf 'BEFORE_FAILURE\\n'; exit 7",
-        "printf 'second\\n' >> #{escaped_events_path}; printf 'MUST_NOT_RUN\\n'"
-      ]
-      File.write(input_path, YAML.dump(commands))
 
-      stdout, stderr, status = cli(input_path, home: home)
+      stdout, stderr, status = cli(
+        input_path,
+        home: home,
+        environment: {'CMDD_SPEC_EVENTS' => events_path}
+      )
 
       expect(status.exitstatus).to eq(7), stderr
-      expect(File.read(events_path)).to eq("first\n")
-      expect(stdout).to include('BEFORE_FAILURE')
-      expect(stdout).not_to include('MUST_NOT_RUN')
+      expect(File.read(events_path)).to eq("started\n")
+      expect(stdout).to include('intentional failure')
+      expect(stdout).not_to include('MUST_NOT_EXECUTE')
 
       run_dir = run_directory_from(stdout)
       yaml_path = File.join(run_dir, 'results.yaml')
       log_path = File.join(run_dir, 'visual_stream.log')
       results = YAML.safe_load_file(yaml_path)
 
-      expect(results.length).to eq(1)
-      expect(results.fetch(0).fetch('command')).to eq(commands.first)
-      expect(results.fetch(0).fetch('exit_code')).to eq(7)
-      expect(results.fetch(0).fetch('output')).to include('BEFORE_FAILURE')
+      expect(results.length).to eq(2)
+      expect(results.map { |result| result.fetch('exit_code') }).to eq([0, 7])
+      expect(results.fetch(1).fetch('output')).to include('intentional failure')
       expect(File.read(log_path)).to include('Execution halted inside PTY')
     end
+  end
+
+  it 'starts each command in an independent shell environment' do
+    stdout, stderr, status = cli(command_fixture('isolated-shells.yml'))
+
+    expect(status.exitstatus).to eq(0), stderr
+    expect(stdout).to include('present')
+
+    run_dir = run_directory_from(stdout)
+    results = YAML.safe_load_file(File.join(run_dir, 'results.yaml'))
+    expect(results.map { |result| result.fetch('exit_code') }).to eq([0, 0])
   end
 
   it 'rejects invalid YAML command lists without creating reports or run directories' do

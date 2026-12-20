@@ -1,0 +1,3 @@
+- "printf 'started\\n' >> \"$CMDD_SPEC_EVENTS\""
+- "printf 'intentional failure\\n' >&2; exit 7"
+- "printf 'must not execute\\n' >> \"$CMDD_SPEC_EVENTS\"; printf 'MUST_NOT_EXECUTE\\n'"
