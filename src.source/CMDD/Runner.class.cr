@@ -1,4 +1,3 @@
-class Runner
   module StripANSI
     def strip_ansi(text : String) : String
       text
@@ -9,20 +8,20 @@ class Runner
 
   include StripANSI
 
-  @commands : Array(String) = [] of String
-  @results : Array(CommandResult) = [] of CommandResult
-  @yaml_path : String = ""
-  @log_path : String = ""
+  @results : Array(CommandResult)
+  @yaml_path : String
+  @log_path : String
   @failed_exit_code : Int32? = nil
 
-  def run!(commands : Array(String)) : Int32
-    @commands = commands
+  def initialize(@commands : Array(String))
     FileUtils.mkdir_p(Config.target_dir)
 
     @yaml_path = Config.output_yaml_path
     @log_path = Config.output_log_path
     @results = [] of CommandResult
-    @failed_exit_code = nil
+  end
+
+  def run! : Int32
     File.open(@log_path, "w") do |log|
       run_commands(log)
     end
@@ -67,4 +66,3 @@ class Runner
       end
     end
   end
-end

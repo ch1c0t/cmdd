@@ -1,4 +1,3 @@
-struct CommandResult
   module YAMLBlockStringConverter
     def self.to_yaml(value : String, builder : YAML::Nodes::Builder)
       builder.scalar(value, style: YAML::ScalarStyle::LITERAL)
@@ -20,4 +19,3 @@ struct CommandResult
 
   def initialize(@command, @output, @exit_code)
   end
-end
