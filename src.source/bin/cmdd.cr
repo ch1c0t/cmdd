@@ -1,17 +1,4 @@
 require "../cmdd"
-require "./cmdd/print_help"
-
-case ARGV.size
-when 1
-  case ARGV[0]
-  when "-v", "version", "--version"
-    puts VERSION
-    exit
-  when "-h", "help", "--help"
-    print_help
-    exit
-  end
-end
 
 if ARGV.size != 1
   STDERR.puts "Usage: cmdd list_of_commands.yml"

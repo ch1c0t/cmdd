@@ -1,5 +1,4 @@
-require "../cmdd"
-require "./cmdd/print_help"
+require "./cmdd/*"
 
 VERSION = "0.1.0"
 
@@ -14,6 +13,8 @@ when 1
     exit
   end
 end
+
+require "../cmdd"
 
 if ARGV.size != 1
   STDERR.puts "Usage: cmdd list_of_commands.yml"
