@@ -1,9 +1,12 @@
 ---
 name: cmdd
-version: 0.0.0
+version: 0.1.0
 authors:
 - Anatoly Chernov <chertoly@gmail.com>
 targets:
   cmdd:
     main: src/bin/cmdd.cr
 crystal: ">= 1.20.3"
+dependencies:
+  pty:
+    github: ch1c0t/crystal.pty

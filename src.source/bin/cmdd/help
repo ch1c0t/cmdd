@@ -1,14 +1,28 @@
-cmdd is to execute sequences of commands auditably.
+cmdd is to execute sequences of shell commands auditably.
 
-For examples:
+For example, put commands into list_of_commands.yml:
+
+    - "printf 'first command\\n'"
+    - "printf 'second command\\n'"
+
+Then run:
 
     cmdd list_of_commands.yml
 
-would execute a sequence specified in list_of_commands.yml and save reports
-about it to a dedicated directory in ~/.local/state/cmdd/runs/.
+Commands are executed sequentially, each in its own PTY. Their output is
+streamed to the terminal and saved under:
 
-Like tmux.run, it uses crystal.pty and produces the same kind of human- and
-machine-readable reports as tmux.run.
+    ~/.local/state/cmdd/runs/
+
+Each run produces two reports:
+
+    <timestamp>.visual_stream.log  Human-readable command and output stream
+    <timestamp>.yaml               Machine-readable command, output and exit_code
+
+If a command exits with a non-zero status, cmdd stops before running the
+remaining commands and exits with that command's status.
+
+Like tmux.run, cmdd uses crystal.pty and records the combined PTY output.
 
 To implement, consult:
 

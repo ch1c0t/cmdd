@@ -1,15 +1,6 @@
 require 'open3'
 
-def cli string = ''
-  binary = "./bin/cmdd"
-  command = "#{binary} #{string}"
-
-  stdout, stderr, status = Open3.capture3 command
-  exit_code = status.exitstatus
-
-  unless exit_code == 0
-    fail "'#{command}' exited with the exit code #{exit_code}"
-  end
-
-  [stdout, stderr]
+def cli(*arguments, home: nil)
+  env = home ? {"HOME" => home} : {}
+  Open3.capture3(env, "./bin/cmdd", *arguments)
 end
