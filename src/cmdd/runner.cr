@@ -1,6 +1,5 @@
 module CMDD
   class Runner
-  class Runner
     module StripANSI
       def strip_ansi(text : String) : String
         text
