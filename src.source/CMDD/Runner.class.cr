@@ -9,20 +9,20 @@ class Runner
 
   include StripANSI
 
-  @results : Array(CommandResult)
-  @yaml_path : String
-  @log_path : String
+  @commands : Array(String) = [] of String
+  @results : Array(CommandResult) = [] of CommandResult
+  @yaml_path : String = ""
+  @log_path : String = ""
   @failed_exit_code : Int32? = nil
 
-  def initialize(@commands : Array(String))
+  def run!(commands : Array(String)) : Int32
+    @commands = commands
     FileUtils.mkdir_p(Config.target_dir)
 
     @yaml_path = Config.output_yaml_path
     @log_path = Config.output_log_path
     @results = [] of CommandResult
-  end
-
-  def run! : Int32
+    @failed_exit_code = nil
     File.open(@log_path, "w") do |log|
       run_commands(log)
     end

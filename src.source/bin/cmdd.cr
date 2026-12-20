@@ -24,4 +24,4 @@ if commands.any? { |command| command.strip.empty? }
   exit 1
 end
 
-exit CMDD::Runner.new(commands).run!
+exit CMDD::Runner.new.run!(commands)
