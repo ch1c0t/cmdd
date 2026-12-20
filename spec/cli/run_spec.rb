@@ -3,8 +3,16 @@ require 'shellwords'
 require 'tmpdir'
 require 'yaml'
 
+def run_directory_from(stdout)
+  prefix = 'Run directory: '
+  line = stdout.lines.find { |candidate| candidate.start_with?(prefix) }
+  raise 'cmdd did not print its run directory' unless line
+
+  line.delete_prefix(prefix).strip
+end
+
 describe 'cmdd command runner' do
-  it 'runs a YAML sequence in order and saves both reports' do
+  it 'runs a YAML sequence in order and saves both reports in its run directory' do
     Dir.mktmpdir('cmdd-e2e-') do |home|
       input_path = File.join(home, 'commands.yml')
       events_path = File.join(home, 'events.txt')
@@ -21,21 +29,54 @@ describe 'cmdd command runner' do
       expect(File.read(events_path)).to eq("first\nsecond\n")
       expect(stdout).to include('FIRST_OUTPUT', 'SECOND_OUTPUT')
 
-      output_dir = File.join(home, '.local', 'state', 'cmdd', 'runs')
-      yaml_paths = Dir.glob(File.join(output_dir, '*.yaml'))
-      log_paths = Dir.glob(File.join(output_dir, '*.visual_stream.log'))
+      output_root = File.join(home, '.local', 'state', 'cmdd', 'runs')
+      run_dir = run_directory_from(stdout)
+      expect(File.dirname(run_dir)).to eq(output_root)
+      expect(stdout).to include("Run directory: #{run_dir}")
+      expect(Dir.children(output_root)).to eq([File.basename(run_dir)])
 
-      expect(yaml_paths.length).to eq(1)
-      expect(log_paths.length).to eq(1)
+      yaml_path = File.join(run_dir, 'results.yaml')
+      log_path = File.join(run_dir, 'visual_stream.log')
+      expect(File.file?(yaml_path)).to be true
+      expect(File.file?(log_path)).to be true
+      expect(Dir.children(run_dir).sort).to eq(%w[results.yaml visual_stream.log])
 
-      results = YAML.safe_load_file(yaml_paths.fetch(0))
+      results = YAML.safe_load_file(yaml_path)
       expect(results.map { |result| result.fetch('command') }).to eq(commands)
       expect(results.map { |result| result.fetch('exit_code') }).to eq([0, 0])
       expect(results.fetch(0).fetch('output')).to include('FIRST_OUTPUT')
       expect(results.fetch(1).fetch('output')).to include('SECOND_OUTPUT')
 
-      log = File.read(log_paths.fetch(0))
+      log = File.read(log_path)
       expect(log).to include('[Running PTY]', 'FIRST_OUTPUT', 'SECOND_OUTPUT')
+    end
+  end
+
+  it 'creates a distinct directory and prints its path for every run' do
+    Dir.mktmpdir('cmdd-unique-runs-') do |home|
+      input_path = File.join(home, 'commands.yml')
+      File.write(input_path, YAML.dump(["printf 'RUN_OUTPUT\\n'"]))
+
+      first_stdout, first_stderr, first_status = cli(input_path, home: home)
+      second_stdout, second_stderr, second_status = cli(input_path, home: home)
+
+      expect(first_status.exitstatus).to eq(0), first_stderr
+      expect(second_status.exitstatus).to eq(0), second_stderr
+
+      first_run_dir = run_directory_from(first_stdout)
+      second_run_dir = run_directory_from(second_stdout)
+
+      expect(first_run_dir).not_to eq(second_run_dir)
+      expect(Dir.exist?(first_run_dir)).to be true
+      expect(Dir.exist?(second_run_dir)).to be true
+      expect(Dir.children(File.dirname(first_run_dir)).sort).to eq([
+        File.basename(first_run_dir),
+        File.basename(second_run_dir)
+      ].sort)
+      [first_run_dir, second_run_dir].each do |run_dir|
+        expect(File.file?(File.join(run_dir, 'results.yaml'))).to be true
+        expect(File.file?(File.join(run_dir, 'visual_stream.log'))).to be true
+      end
     end
   end
 
@@ -57,9 +98,9 @@ describe 'cmdd command runner' do
       expect(stdout).to include('BEFORE_FAILURE')
       expect(stdout).not_to include('MUST_NOT_RUN')
 
-      output_dir = File.join(home, '.local', 'state', 'cmdd', 'runs')
-      yaml_path = Dir.glob(File.join(output_dir, '*.yaml')).fetch(0)
-      log_path = Dir.glob(File.join(output_dir, '*.visual_stream.log')).fetch(0)
+      run_dir = run_directory_from(stdout)
+      yaml_path = File.join(run_dir, 'results.yaml')
+      log_path = File.join(run_dir, 'visual_stream.log')
       results = YAML.safe_load_file(yaml_path)
 
       expect(results.length).to eq(1)
@@ -70,7 +111,7 @@ describe 'cmdd command runner' do
     end
   end
 
-  it 'rejects invalid YAML command lists without creating reports' do
+  it 'rejects invalid YAML command lists without creating reports or run directories' do
     Dir.mktmpdir('cmdd-invalid-') do |home|
       input_path = File.join(home, 'commands.yml')
       File.write(input_path, "not-a-command-sequence\n")
@@ -79,8 +120,8 @@ describe 'cmdd command runner' do
 
       expect(status.exitstatus).to eq(1)
       expect(stderr).to include('unable to load command list')
-      output_dir = File.join(home, '.local', 'state', 'cmdd', 'runs')
-      expect(Dir.exist?(output_dir)).to be false
+      output_root = File.join(home, '.local', 'state', 'cmdd', 'runs')
+      expect(Dir.exist?(output_root)).to be false
     end
   end
 end

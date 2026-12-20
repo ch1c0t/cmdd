@@ -10,27 +10,29 @@ module CMDD
 
     include StripANSI
 
+    @run_dir : String
     @results : Array(CommandResult)
     @yaml_path : String
     @log_path : String
     @failed_exit_code : Int32? = nil
 
     def initialize(@commands : Array(String))
-      FileUtils.mkdir_p(Config.target_dir)
-
-      @yaml_path = Config.output_yaml_path
-      @log_path = Config.output_log_path
+      @run_dir = Config.create_run_dir
+      @yaml_path = Config.output_yaml_path(@run_dir)
+      @log_path = Config.output_log_path(@run_dir)
       @results = [] of CommandResult
     end
 
     def run! : Int32
+      puts "Run directory: #{@run_dir}"
+
       File.open(@log_path, "w") do |log|
         run_commands(log)
       end
 
       File.write(@yaml_path, @results.to_yaml)
 
-      puts "\nHigh-precision PTY serialization complete: #{@yaml_path}"
+      puts "\nCommand results saved: #{@yaml_path}"
       puts "Human-readable output saved: #{@log_path}"
 
       @failed_exit_code || 0

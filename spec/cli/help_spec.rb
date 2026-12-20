@@ -7,8 +7,11 @@ describe 'cli' do
     expect(status.success?).to be true
     expect(stdout).to start_with 'cmdd is to execute sequences'
     expect(stdout).to include('list_of_commands.yml')
-    expect(stdout).to include('~/.local/state/cmdd/runs/')
-    expect(stdout).to include('.visual_stream.log')
+    expect(stdout).to include('~/.local/state/cmdd/runs/<run-id>/')
+    expect(stdout).to include('visual_stream.log')
+    expect(stdout).to include('results.yaml')
+    expect(stdout).to include('unique run directory')
+    expect(stdout).to include('prints its path to STDOUT')
   end
 
   it 'prints its version' do

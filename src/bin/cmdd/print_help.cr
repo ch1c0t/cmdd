@@ -13,12 +13,13 @@ Then run:
 Commands are executed sequentially, each in its own PTY. Their output is
 streamed to the terminal and saved under:
 
-    ~/.local/state/cmdd/runs/
+    ~/.local/state/cmdd/runs/<run-id>/
 
-Each run produces two reports:
+Each invocation creates a unique run directory and prints its path to STDOUT.
+The directory contains two reports:
 
-    <timestamp>.visual_stream.log  Human-readable command and output stream
-    <timestamp>.yaml               Machine-readable command, output and exit_code
+    visual_stream.log  Human-readable command and output stream
+    results.yaml       Machine-readable command, output and exit_code
 
 If a command exits with a non-zero status, cmdd stops before running the
 remaining commands and exits with that command's status.
