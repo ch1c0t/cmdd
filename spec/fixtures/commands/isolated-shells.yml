@@ -1,2 +1,2 @@
 - "CMDD_SPEC_LOCAL_ONLY=present; printf '%s\\n' \"$CMDD_SPEC_LOCAL_ONLY\""
-- "test -z \"\u0024{CMDD_SPEC_LOCAL_ONLY+x}\""
+- 'test -z "${CMDD_SPEC_LOCAL_ONLY+x}"'

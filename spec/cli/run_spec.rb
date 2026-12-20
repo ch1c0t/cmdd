@@ -1,5 +1,4 @@
 require_relative 'helper'
-require 'shellwords'
 require 'tmpdir'
 require 'yaml'
 
@@ -111,14 +110,16 @@ describe 'cmdd command runner' do
   end
 
   it 'starts each command in an independent shell environment' do
-    stdout, stderr, status = cli(command_fixture('isolated-shells.yml'))
+    Dir.mktmpdir('cmdd-isolated-shells-') do |home|
+      stdout, stderr, status = cli(command_fixture('isolated-shells.yml'), home: home)
 
-    expect(status.exitstatus).to eq(0), stderr
-    expect(stdout).to include('present')
+      expect(status.exitstatus).to eq(0), stderr
+      expect(stdout).to include('present')
 
-    run_dir = run_directory_from(stdout)
-    results = YAML.safe_load_file(File.join(run_dir, 'results.yaml'))
-    expect(results.map { |result| result.fetch('exit_code') }).to eq([0, 0])
+      run_dir = run_directory_from(stdout)
+      results = YAML.safe_load_file(File.join(run_dir, 'results.yaml'))
+      expect(results.map { |result| result.fetch('exit_code') }).to eq([0, 0])
+    end
   end
 
   it 'rejects invalid YAML command lists without creating reports or run directories' do
