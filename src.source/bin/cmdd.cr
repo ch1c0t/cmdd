@@ -1,8 +1,6 @@
 require "../cmdd"
 require "./cmdd/print_help"
 
-VERSION = "0.1.0"
-
 case ARGV.size
 when 1
   case ARGV[0]
