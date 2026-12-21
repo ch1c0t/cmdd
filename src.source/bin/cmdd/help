@@ -15,6 +15,11 @@ streamed to the terminal and saved under:
     ~/.local/state/cmdd/runs/<run-id>/
 
 Each invocation creates a unique run directory and prints its path to STDOUT.
+Every command receives CMDD_RUN_DIR, the path to that run directory. Use it
+for temporary files that later commands in the same sequence need to share.
+Each command gets a fresh shell, so shell variables do not persist between
+commands.
+
 The directory contains two reports:
 
     visual_stream.log  Human-readable command and output stream

@@ -45,13 +45,20 @@ module CMDD
         log.puts "\n\e[1;34m[Running PTY]: #{cmd_str}\e[0m"
         log.flush
 
-        command = PTY::Command.new(cmd_str)
-        raw_pty_output, exit_code = command.execute_inside_pty do |live_chunk|
-          STDOUT.print(live_chunk)
-          STDOUT.flush
+        # Each command gets a fresh shell, but the run directory is shared through
+        # an explicit environment variable so commands can exchange run-local files.
+        session = PTY::Session.new(env: {"CMDD_RUN_DIR" => @run_dir})
+        begin
+          command = PTY::Command.new(cmd_str, session)
+          raw_pty_output, exit_code = command.execute_inside_pty do |live_chunk|
+            STDOUT.print(live_chunk)
+            STDOUT.flush
 
-          log.write(live_chunk.to_slice)
-          log.flush
+            log.write(live_chunk.to_slice)
+            log.flush
+          end
+        ensure
+          session.terminate if session.started?
         end
 
         @results << CommandResult.new(

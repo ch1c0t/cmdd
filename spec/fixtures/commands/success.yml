@@ -1,4 +1,4 @@
-- "printf 'first\\n' > \"$CMDD_SPEC_FILE\""
-- "printf 'second\\n' >> \"$CMDD_SPEC_FILE\""
-- "cat \"$CMDD_SPEC_FILE\""
-- "test \"$(wc -l < \"$CMDD_SPEC_FILE\")\" -eq 2"
+- "printf 'first\\n' > \"$CMDD_RUN_DIR/sequence.txt\""
+- "printf 'second\\n' >> \"$CMDD_RUN_DIR/sequence.txt\""
+- "cat \"$CMDD_RUN_DIR/sequence.txt\""
+- "test \"$(wc -l < \"$CMDD_RUN_DIR/sequence.txt\")\" -eq 2"

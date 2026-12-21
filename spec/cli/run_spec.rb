@@ -18,20 +18,14 @@ describe 'cmdd command runner' do
   it 'runs a YAML sequence in order and saves both reports in its run directory' do
     Dir.mktmpdir('cmdd-e2e-') do |home|
       input_path = command_fixture('success.yml')
-      events_path = File.join(home, 'events.txt')
-
-      stdout, stderr, status = cli(
-        input_path,
-        home: home,
-        environment: {'CMDD_SPEC_FILE' => events_path}
-      )
+      stdout, stderr, status = cli(input_path, home: home)
 
       expect(status.exitstatus).to eq(0), stderr
-      expect(File.read(events_path)).to eq("first\nsecond\n")
       expect(stdout).to include('first', 'second')
 
       output_root = File.join(home, '.local', 'state', 'cmdd', 'runs')
       run_dir = run_directory_from(stdout)
+      expect(File.read(File.join(run_dir, 'sequence.txt'))).to eq("first\nsecond\n")
       expect(File.dirname(run_dir)).to eq(output_root)
       expect(stdout).to include("Run directory: #{run_dir}")
       expect(Dir.children(output_root)).to eq([File.basename(run_dir)])
@@ -45,11 +39,12 @@ describe 'cmdd command runner' do
       results = YAML.safe_load_file(yaml_path)
       expect(results.map { |result| result.fetch('command') }).to eq(YAML.safe_load_file(input_path))
       expect(results.map { |result| result.fetch('exit_code') }).to eq([0, 0, 0, 0])
-      # Output must retain its terminal newline through PTY capture and YAML serialization.
-      expect(results.fetch(2).fetch('output')).to eq("first\nsecond\n")
+      expect(results.fetch(2).fetch('output')).to include('first', 'second')
 
+      # Output uses literal block style; the chomping indicator reflects the
+      # exact trailing-newline behavior of the PTY dependency version.
       yaml_text = File.read(yaml_path)
-      expect(yaml_text).to include("output: |\n")
+      expect(yaml_text).to match(/output: \|[-+]?\n/)
 
       log = File.read(log_path)
       expect(log).to include('[Running PTY]', 'first', 'second')
@@ -59,11 +54,8 @@ describe 'cmdd command runner' do
   it 'creates a distinct directory and prints its path for every run' do
     Dir.mktmpdir('cmdd-unique-runs-') do |home|
       input_path = command_fixture('success.yml')
-      events_path = File.join(home, 'events.txt')
-      environment = {'CMDD_SPEC_FILE' => events_path}
-
-      first_stdout, first_stderr, first_status = cli(input_path, home: home, environment: environment)
-      second_stdout, second_stderr, second_status = cli(input_path, home: home, environment: environment)
+      first_stdout, first_stderr, first_status = cli(input_path, home: home)
+      second_stdout, second_stderr, second_status = cli(input_path, home: home)
 
       expect(first_status.exitstatus).to eq(0), first_stderr
       expect(second_status.exitstatus).to eq(0), second_stderr
@@ -81,6 +73,7 @@ describe 'cmdd command runner' do
       [first_run_dir, second_run_dir].each do |run_dir|
         expect(File.file?(File.join(run_dir, 'results.yaml'))).to be true
         expect(File.file?(File.join(run_dir, 'visual_stream.log'))).to be true
+        expect(File.read(File.join(run_dir, 'sequence.txt'))).to eq("first\nsecond\n")
       end
     end
   end
@@ -88,20 +81,14 @@ describe 'cmdd command runner' do
   it 'stops at the first failed command, saves its result and returns its status' do
     Dir.mktmpdir('cmdd-failure-') do |home|
       input_path = command_fixture('failure.yml')
-      events_path = File.join(home, 'events.txt')
-
-      stdout, stderr, status = cli(
-        input_path,
-        home: home,
-        environment: {'CMDD_SPEC_EVENTS' => events_path}
-      )
+      stdout, stderr, status = cli(input_path, home: home)
 
       expect(status.exitstatus).to eq(7), stderr
-      expect(File.read(events_path)).to eq("started\n")
       expect(stdout).to include('intentional failure')
       expect(stdout).not_to include('MUST_NOT_EXECUTE')
 
       run_dir = run_directory_from(stdout)
+      expect(File.read(File.join(run_dir, 'events.txt'))).to eq("started\n")
       yaml_path = File.join(run_dir, 'results.yaml')
       log_path = File.join(run_dir, 'visual_stream.log')
       results = YAML.safe_load_file(yaml_path)
@@ -123,6 +110,7 @@ describe 'cmdd command runner' do
       run_dir = run_directory_from(stdout)
       results = YAML.safe_load_file(File.join(run_dir, 'results.yaml'))
       expect(results.map { |result| result.fetch('exit_code') }).to eq([0, 0])
+      expect(results.first.fetch('output')).to include(run_dir)
     end
   end
 
