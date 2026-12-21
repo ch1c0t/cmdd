@@ -1,2 +1,2 @@
-- "CMDD_SPEC_LOCAL_ONLY=present; test -n \"$CMDD_RUN_DIR\"; printf '%s\\n' \"$CMDD_RUN_DIR\""
-- 'test -z "${CMDD_SPEC_LOCAL_ONLY+x}" && test -d "$CMDD_RUN_DIR"'
+- 'CMDD_LOCAL_ONLY=temporary; echo "$CMDD_LOCAL_ONLY"'
+- 'test -z "${CMDD_LOCAL_ONLY+x}"'

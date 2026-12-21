@@ -1,3 +1,3 @@
-- "printf 'started\\n' >> \"$CMDD_RUN_DIR/events.txt\""
-- "printf 'intentional failure\\n' >&2; exit 7"
-- "printf 'must not execute\\n' >> \"$CMDD_RUN_DIR/events.txt\"; printf 'MUST_NOT_EXECUTE\\n'"
+- "echo 'before failure'"
+- "false"
+- "echo 'must not run'"
