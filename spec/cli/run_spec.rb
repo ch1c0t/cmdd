@@ -34,7 +34,7 @@ describe 'cmdd command runner' do
       log_path = File.join(run_dir, 'visual_stream.log')
       expect(File.file?(yaml_path)).to be true
       expect(File.file?(log_path)).to be true
-      expect(Dir.children(run_dir).sort).to eq(%w[results.yaml visual_stream.log])
+      expect(Dir.children(run_dir).sort).to eq(%w[results.yaml sequence.txt visual_stream.log])
 
       results = YAML.safe_load_file(yaml_path)
       expect(results.map { |result| result.fetch('command') }).to eq(YAML.safe_load_file(input_path))
