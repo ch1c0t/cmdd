@@ -10,3 +10,4 @@ crystal: ">= 1.20.3"
 dependencies:
   pty:
     github: ch1c0t/crystal.pty
+    branch: main
