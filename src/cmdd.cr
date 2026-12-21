@@ -15,7 +15,7 @@ module CMDD
 
   module RunCommand
     include StripANSI
-
+    
     private def run_command(
       cmd : String,
       index : Int32,
@@ -45,7 +45,7 @@ module CMDD
 
   module RunCommands
     include RunCommand
-
+    
     private def run_commands(log : File)
       @commands.each_with_index do |cmd, index|
         run_command(cmd, index, log)
@@ -61,7 +61,7 @@ module CMDD
     )
       builder.scalar(value, style: YAML::ScalarStyle::LITERAL)
     end
-
+    
     def self.from_yaml(
       ctx : YAML::ParseContext,
       node : YAML::Nodes::Node
@@ -73,31 +73,31 @@ module CMDD
 
   struct CommandResult
     include YAML::Serializable
-
+    
     property command : String
-
+    
     @[YAML::Field(converter: CMDD::YAMLBlockStringConverter)]
     property output : String
-
+    
     property exit_code : Int32
-
+    
     def initialize(@command, @output, @exit_code)
     end
   end
 
   module Config
     @@now : Time = Time.local
-
+    
     def self.target_dir : String
       home = ENV["HOME"]? || raise "HOME is not set"
       File.join(home, ".local", "state", "cmdd", "runs")
     end
-
+    
     def self.timestamp : String
       date = @@now.to_s("%Y%m%d_%H%M%S")
       "#{date}.#{@@now.to_unix}.#{Process.pid}"
     end
-
+    
     def self.create_run_dir : String
       FileUtils.mkdir_p(target_dir)
       base = timestamp
@@ -113,11 +113,11 @@ module CMDD
         end
       end
     end
-
+    
     def self.output_yaml_path(run_dir : String) : String
       File.join(run_dir, "results.yaml")
     end
-
+    
     def self.output_log_path(run_dir : String) : String
       File.join(run_dir, "visual_stream.log")
     end
@@ -125,20 +125,20 @@ module CMDD
 
   class Runner
     include RunCommands
-
+    
     @run_dir : String
     @results : Array(CommandResult)
     @yaml_path : String
     @log_path : String
     @failed_exit_code : Int32? = nil
-
+    
     def initialize(@commands : Array(String))
       @run_dir = Config.create_run_dir
       @yaml_path = Config.output_yaml_path(@run_dir)
       @log_path = Config.output_log_path(@run_dir)
       @results = [] of CommandResult
     end
-
+    
     def run! : Int32
       File.open(@log_path, "w") { |log| run_commands(log) }
       File.write(@yaml_path, @results.to_yaml)
