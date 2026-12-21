@@ -2,7 +2,7 @@ version: 2.0
 shards:
   pty:
     git: https://github.com/ch1c0t/crystal.pty.git
-    version: 0.1.0+git.commit.c677bcdbc9c4d3358b89f277d21286a6853353d7
+    version: 0.1.0+git.commit.95db4bff5040c6f3ba3a3a7eece24bdf6552ce37
   queue:
     git: https://github.com/ch1c0t/crystal.queue.git
     version: 0.0.0+git.commit.3ebc38be7ee2c49258365d1d95a454a1c0ffe040
