@@ -55,7 +55,10 @@ module CMDD
   end
 
   module YAMLBlockStringConverter
-    def self.to_yaml(value : String, builder : YAML::Nodes::Builder)
+    def self.to_yaml(
+      value : String,
+      builder : YAML::Nodes::Builder
+    )
       builder.scalar(value, style: YAML::ScalarStyle::LITERAL)
     end
 
@@ -66,6 +69,7 @@ module CMDD
       String.new(node.as(YAML::Nodes::Scalar).value)
     end
   end
+
 
   struct CommandResult
     include YAML::Serializable
