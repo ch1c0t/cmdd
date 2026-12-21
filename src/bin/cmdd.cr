@@ -22,11 +22,12 @@ if ARGV.size != 1
 end
 
 commands_path = ARGV[0]
-
 commands = begin
   Array(String).from_yaml(File.read(commands_path))
 rescue ex
-  STDERR.puts "cmdd: unable to load command list '#{commands_path}': #{ex.message}"
+  STDERR.puts "cmdd: unable to load command list"
+  STDERR.puts commands_path
+  STDERR.puts ex.message
   exit 1
 end
 
@@ -35,7 +36,7 @@ if commands.empty?
   exit 1
 end
 
-if commands.any? { |command| command.strip.empty? }
+if commands.any? { |cmd| cmd.strip.empty? }
   STDERR.puts "cmdd: commands must not be empty strings."
   exit 1
 end
