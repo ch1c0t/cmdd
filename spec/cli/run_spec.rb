@@ -45,7 +45,11 @@ describe 'cmdd command runner' do
       results = YAML.safe_load_file(yaml_path)
       expect(results.map { |result| result.fetch('command') }).to eq(YAML.safe_load_file(input_path))
       expect(results.map { |result| result.fetch('exit_code') }).to eq([0, 0, 0, 0])
-      expect(results.fetch(2).fetch('output')).to include('first', 'second')
+      # Output must retain its terminal newline through PTY capture and YAML serialization.
+      expect(results.fetch(2).fetch('output')).to eq("first\nsecond\n")
+
+      yaml_text = File.read(yaml_path)
+      expect(yaml_text).to include("output: |\n")
 
       log = File.read(log_path)
       expect(log).to include('[Running PTY]', 'first', 'second')
