@@ -1,26 +1,22 @@
-# Compute the run timestamp once so every artifact in this run shares one directory.
 @@now : Time = Time.local
 
 def self.target_dir : String
-  home = ENV["HOME"]? || raise "HOME environment variable is not set"
+  home = ENV["HOME"]? || raise "HOME is not set"
   File.join(home, ".local", "state", "cmdd", "runs")
 end
 
 def self.timestamp : String
-  calendar_str = @@now.to_s("%Y%m%d_%H%M%S")
-  "#{calendar_str}.#{@@now.to_unix}.#{Process.pid}"
+  date = @@now.to_s("%Y%m%d_%H%M%S")
+  "#{date}.#{@@now.to_unix}.#{Process.pid}"
 end
 
 def self.create_run_dir : String
   FileUtils.mkdir_p(target_dir)
-
-  base_name = timestamp
+  base = timestamp
   suffix = 0
-
   loop do
-    name = suffix == 0 ? base_name : "#{base_name}.#{suffix}"
+    name = suffix == 0 ? base : "#{base}.#{suffix}"
     path = File.join(target_dir, name)
-
     begin
       Dir.mkdir(path)
       return path

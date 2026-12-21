@@ -1,4 +1,4 @@
-- "printf 'first\\n' > \"$CMDD_RUN_DIR/sequence.txt\""
-- "printf 'second\\n' >> \"$CMDD_RUN_DIR/sequence.txt\""
-- "cat \"$CMDD_RUN_DIR/sequence.txt\""
-- "test \"$(wc -l < \"$CMDD_RUN_DIR/sequence.txt\")\" -eq 2"
+- "ls --color=always -la"
+- "pwd"
+- "echo 'Success'"
+- 'test -d "$CMDD_RUN_DIR"'

@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+      - uses: crystal-lang/install-crystal@v1
+        with:
+          crystal: "1.22"
+      - run: shards install
+      - run: bundle exec rake
+      - run: git diff --ignore-all-space --exit-code -- src
+      - run: bundle exec rspec

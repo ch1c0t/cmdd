@@ -1,36 +1,31 @@
-cmdd is to execute sequences of shell commands auditably.
+cmdd runs shell command sequences auditably.
 
 For example, put commands into list_of_commands.yml:
 
-    - "printf 'first command\\n'"
-    - "printf 'second command\\n'"
+    - "ls --color=always -la"
+    - "echo 'Success'"
 
-Then run:
+Run the sequence:
 
     cmdd list_of_commands.yml
 
-Commands are executed sequentially, each in its own PTY. Their output is
-streamed to the terminal and saved under:
+Commands run sequentially, each in its own PTY session. A run creates
+a unique directory under:
 
-    ~/.local/state/cmdd/runs/<run-id>/
+    ~/.local/state/cmdd/runs/
 
-Each invocation creates a unique run directory and prints its path to STDOUT.
-Every command receives CMDD_RUN_DIR, the path to that run directory. Use it
-for temporary files that later commands in the same sequence need to share.
-Each command gets a fresh shell, so shell variables do not persist between
-commands.
+cmdd prints only the absolute run-directory path to STDOUT. It contains:
 
-The directory contains two reports:
-
+    results.yaml       Machine-readable command results
     visual_stream.log  Human-readable command and output stream
-    results.yaml       Machine-readable command, output and exit_code
 
-If a command exits with a non-zero status, cmdd stops before running the
-remaining commands and exits with that command's status.
+Each command receives CMDD_RUN_DIR, the run directory path. Use it
+for run-local files shared by commands. Shell variables do not persist
+between commands because each command gets its own shell.
 
-Like tmux.run, cmdd uses crystal.pty and records the combined PTY output.
+Execution stops at the first non-zero command status. cmdd returns
+that status.
 
-To implement, consult:
-
-  https://github.com/ch1c0t/crystal.pty
-  https://github.com/ch1c0t/tmux.run
+Like tmux.run, cmdd uses crystal.pty:
+https://github.com/ch1c0t/crystal.pty
+https://github.com/ch1c0t/tmux.run
