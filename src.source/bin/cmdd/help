@@ -10,17 +10,13 @@ Run the sequence:
     cmdd list_of_commands.yml
 
 Commands run sequentially, each in its own PTY session. A run creates
-a unique directory under:
+a unique directory under ~/.local/state/cmdd/runs/.
 
-    ~/.local/state/cmdd/runs/
+Set CMDD_RUNS_DIR to use another reports root. Each invocation still
+creates its own unique run directory.
 
-Set CMDD_RUNS_DIR to use another reports root, such as a shared
-directory. Each invocation still creates its own unique run directory.
-
-cmdd prints only the absolute run-directory path to STDOUT. It contains:
-
-    results.yaml       Machine-readable command results
-    visual_stream.log  Human-readable command and output stream
+cmdd prints only the absolute run-directory path to STDOUT. It contains
+results.yaml (machine-readable results) and visual_stream.log (output).
 
 Progress is logged to STDERR with timestamps and the [cmdd] prefix.
 Each command logs START and SUCCESS or FAILED with its exit code.
