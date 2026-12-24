@@ -14,6 +14,9 @@ a unique directory under:
 
     ~/.local/state/cmdd/runs/
 
+Set CMDD_RUNS_DIR to use another reports root, such as a shared
+directory. Each invocation still creates its own unique run directory.
+
 cmdd prints only the absolute run-directory path to STDOUT. It contains:
 
     results.yaml       Machine-readable command results

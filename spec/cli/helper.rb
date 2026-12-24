@@ -2,8 +2,10 @@ require 'open3'
 require 'tmpdir'
 require 'yaml'
 
-def cli(*args, home:)
-  Open3.capture3({'HOME' => home}, './bin/cmdd', *args)
+def cli(*args, home:, runs_dir: nil)
+  env = {'HOME' => home}
+  env['CMDD_RUNS_DIR'] = runs_dir if runs_dir
+  Open3.capture3(env, './bin/cmdd', *args)
 end
 
 def fixture(name)
