@@ -1,4 +1,5 @@
 include RunCommands
+include ProgressLogger
 
 @run_dir : String
 @results : Array(CommandResult)
@@ -14,8 +15,19 @@ def initialize(@commands : Array(String))
 end
 
 def run! : Int32
+  progress("Starting run with #{@commands.size} commands")
+  progress("Reports directory: #{@run_dir}")
   File.open(@log_path, "w") { |log| run_commands(log) }
   File.write(@yaml_path, @results.to_yaml)
+  report_summary
   puts @run_dir
   @failed_exit_code || 0
+end
+
+private def report_summary : Nil
+  failed = @failed_exit_code
+  state = failed ? "failed (exit #{failed})" : "completed"
+  progress("Run #{state}: #{@results.size}/#{@commands.size} commands")
+  progress("Results: #{@yaml_path}")
+  progress("Transcript: #{@log_path}")
 end
