@@ -22,6 +22,10 @@ cmdd prints only the absolute run-directory path to STDOUT. It contains:
     results.yaml       Machine-readable command results
     visual_stream.log  Human-readable command and output stream
 
+Progress is logged to STDERR with timestamps and the [cmdd] prefix.
+Each command logs START and SUCCESS or FAILED with its exit code.
+The transcript header is flushed before command execution begins.
+
 Each command receives CMDD_RUN_DIR, the run directory path. Use it
 for run-local files shared by commands. Shell variables do not persist
 between commands because each command gets its own shell.
