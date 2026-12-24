@@ -93,7 +93,6 @@ module CMDD
         File.join(ENV["HOME"]? || raise("HOME is not set"),
           ".local", "state", "cmdd", "runs")
     end
-    
     def self.timestamp : String
       date = @@now.to_s("%Y%m%d_%H%M%S")
       "#{date}.#{@@now.to_unix}.#{Process.pid}"
