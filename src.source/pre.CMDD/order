@@ -1,4 +1,5 @@
 StripANSI
+ProgressLogger
 RunCommand
 RunCommands
 YAMLBlockStringConverter
