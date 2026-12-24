@@ -89,9 +89,9 @@ module CMDD
     @@now : Time = Time.local
     
     def self.target_dir : String
-      return File.expand_path(path) if path = ENV["CMDD_RUNS_DIR"]?
-      home = ENV["HOME"]? || raise "HOME is not set"
-      File.join(home, ".local", "state", "cmdd", "runs")
+      ENV["CMDD_RUNS_DIR"]?.try { |path| File.expand_path(path) } ||
+        File.join(ENV["HOME"]? || raise("HOME is not set"),
+          ".local", "state", "cmdd", "runs")
     end
     
     def self.timestamp : String
