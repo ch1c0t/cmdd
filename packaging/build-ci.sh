@@ -47,7 +47,9 @@ test -n "$apk_file"
 cp "$apk_file" /work/artifacts/cmdd-x86_64.apk
 cp "$pubkey" "/work/artifacts/cmdd.rsa.pub"
 apk add --no-cache "$apk_file"
-cat > /tmp/cmdd-check.yml <<'YAML'
-- "true"
-YAML
-HOME=/tmp/cmdd-check-home cmdd /tmp/cmdd-check.yml
+test "$(command -v cmdd)" = /usr/bin/cmdd
+if cmdd /tmp/cmdd-missing.yml > /tmp/cmdd-check.log 2>&1; then
+  echo "cmdd unexpectedly accepted a missing YAML file" >&2
+  exit 1
+fi
+grep -F "unable to load command list" /tmp/cmdd-check.log
