@@ -8,7 +8,7 @@ arch="x86_64"
 license="unknown"
 options="net"
 depends="busybox"
-makedepends="binutils crystal git pcre2-static shards yaml-static"
+makedepends="binutils crystal gc-static git pcre2-static shards yaml-static"
 builddir="$srcdir/$pkgname"
 
 _commit="e21a5f79437f86739325c7bba3d0ebe2d6d2f73a"
