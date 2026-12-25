@@ -46,7 +46,7 @@ apk_file=$(find /work/packages -type f -name 'cmdd-*.apk' | head -n 1)
 test -n "$apk_file"
 cp "$apk_file" /work/artifacts/cmdd-x86_64.apk
 cp "$pubkey" "/work/artifacts/cmdd.rsa.pub"
-apk add --no-cache --allow-untrusted "$apk_file"
+apk add --no-cache "$apk_file"
 cat > /tmp/cmdd-check.yml <<'YAML'
 - "true"
 YAML
