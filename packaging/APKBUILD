@@ -1,0 +1,44 @@
+# Maintainer: Anatoly Chernov <chertoly@gmail.com>
+pkgname=cmdd
+pkgver=0.1.0
+pkgrel=0
+pkgdesc="YAML-driven command runner with structured reports"
+url="https://github.com/ch1c0t/cmdd"
+arch="x86_64"
+license="unknown"
+options="net"
+depends="busybox"
+makedepends="binutils crystal git pcre2-static shards yaml-static"
+builddir="$srcdir/$pkgname"
+
+_commit="e21a5f79437f86739325c7bba3d0ebe2d6d2f73a"
+
+prepare() {
+  mkdir -p "$builddir"
+  default_prepare
+  git init "$builddir"
+  git -C "$builddir" remote add origin "$url.git"
+  git -C "$builddir" fetch --depth 1 origin "$_commit"
+  git -C "$builddir" checkout --detach FETCH_HEAD
+}
+
+build() {
+  cd "$builddir"
+  shards install
+  mkdir -p bin
+  crystal build src/bin/cmdd.cr --release --static \
+    --no-debug -o bin/cmdd
+  ! readelf -l bin/cmdd | grep -q INTERP
+  ! readelf -d bin/cmdd 2>/dev/null | grep -q NEEDED
+}
+
+check() {
+  printf '%s\n' '- "true"' > "$builddir/check.yml"
+  mkdir -p "$builddir/check-home"
+  HOME="$builddir/check-home" \
+    "$builddir/bin/cmdd" "$builddir/check.yml"
+}
+
+package() {
+  install -Dm755 "$builddir/bin/cmdd" "$pkgdir/usr/bin/cmdd"
+}
