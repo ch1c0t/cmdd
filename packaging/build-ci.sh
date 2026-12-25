@@ -1,18 +1,36 @@
 #!/bin/sh
 set -eu
 apk add --no-cache alpine-sdk crystal shards git binutils \
-  pcre2-static yaml-static
+  pcre2-static yaml-static gc-static
 addgroup -S abuild 2>/dev/null || true
 adduser -D -G abuild builder
-mkdir -p /home/builder/.abuild /work/artifacts /work/packages
-chown -R builder:abuild /home/builder /work
+mkdir -p /home/builder/.abuild /work/artifacts
+mkdir -p /work/packages /work/packaging/src
+mkdir -p /work/packaging/pkg /work/packaging/tmp
+chown -R builder:abuild /home/builder
+chown -R builder:abuild /work/packaging/src
+chown -R builder:abuild /work/packaging/pkg
+chown -R builder:abuild /work/packaging/tmp
+chown -R builder:abuild /work/packages /work/artifacts
+
+cat > /tmp/keygen.sh <<'SCRIPT'
+#!/bin/sh
+set -eu
+export PACKAGER="Alpine APK CI <ci@example.invalid>"
+abuild-keygen -a -n
+SCRIPT
+chmod 755 /tmp/keygen.sh
+chown builder:abuild /tmp/keygen.sh
+su builder -s /bin/sh -c /tmp/keygen.sh
+pubkey=$(find /home/builder/.abuild -name '*.rsa.pub' | head -n 1)
+test -n "$pubkey"
+cp "$pubkey" "/etc/apk/keys/$(basename "$pubkey")"
 
 cat > /tmp/build-apk.sh <<'SCRIPT'
 #!/bin/sh
 set -eu
 export PACKAGER="Alpine APK CI <ci@example.invalid>"
 export REPODEST=/work/packages
-abuild-keygen -a -n
 key=$(find "$HOME/.abuild" -name '*.rsa' -type f | head -n 1)
 test -n "$key"
 export PACKAGER_PRIVKEY="$key"
@@ -27,5 +45,5 @@ apk_file=$(find /work/packages -type f -name 'cmdd-*.apk' | head -n 1)
 test -n "$apk_file"
 cp "$apk_file" /work/artifacts/cmdd-x86_64.apk
 apk add --no-cache --allow-untrusted "$apk_file"
-printf '%s\n' '- "true"' > /tmp/cmdd-check.yml
+printf '%s\\n' '- "true"' > /tmp/cmdd-check.yml
 HOME=/tmp/cmdd-check-home cmdd /tmp/cmdd-check.yml
