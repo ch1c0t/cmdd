@@ -1,0 +1,29 @@
+name: APK
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and install APK in Alpine 3.25
+        run: |
+          docker run --rm -v "$PWD:/work" -w /work \
+            alpine:3.25 sh /work/packaging/build-ci.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cmdd-x86_64
+          path: artifacts/*
+      - if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/*.apk
